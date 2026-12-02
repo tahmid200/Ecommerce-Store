@@ -1,0 +1,168 @@
+// Sample catalog data used by `npm run db:seed`.
+// Images are Unsplash photos (https://unsplash.com/license).
+
+const unsplash = (id: string, w: number) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+
+export const seedCategories = [
+  {
+    slug: "outerwear",
+    name: "Outerwear",
+    eyebrow: "Jackets & coats",
+    imageUrl: unsplash("1551028719-00167b16eac5", 900),
+    imageAlt: "Black leather biker jacket on a hanger",
+    isFeatured: true,
+    sortOrder: 1,
+  },
+  {
+    slug: "bags",
+    name: "Bags",
+    eyebrow: "Leather goods",
+    imageUrl: unsplash("1584917865442-de89df76afd3", 900),
+    imageAlt: "Structured red leather top-handle bag",
+    isFeatured: true,
+    sortOrder: 2,
+  },
+  {
+    slug: "shoes",
+    name: "Shoes",
+    eyebrow: "Footwear",
+    imageUrl: unsplash("1543163521-1bf539c55dd2", 900),
+    imageAlt: "Pair of blue floral stiletto heels on a white plinth",
+    isFeatured: true,
+    sortOrder: 3,
+  },
+  {
+    slug: "watches",
+    name: "Watches",
+    eyebrow: "Timepieces",
+    imageUrl: unsplash("1524592094714-0f0654e20314", 900),
+    imageAlt: "Hand holding a minimal white-dial wristwatch",
+    isFeatured: true,
+    sortOrder: 4,
+  },
+  {
+    slug: "knitwear",
+    name: "Knitwear",
+    eyebrow: null,
+    imageUrl: null,
+    imageAlt: null,
+    isFeatured: false,
+    sortOrder: 5,
+  },
+];
+
+export const seedProducts = [
+  {
+    slug: "woven-top-handle-bag",
+    sku: "GB-1000",
+    name: "Woven Top-Handle Bag",
+    category: "bags",
+    priceCents: 245000,
+    imageUrl: unsplash("1590874103328-eac38a683ce7", 800),
+    imageAlt: "Tan leather bag with woven wicker body",
+    badge: "New",
+    description:
+      "A structured top-handle bag with a hand-woven body and a smooth leather trim, sized for everyday carry.",
+    details: ["Woven body with leather trim", "Detachable shoulder strap", "Interior zip pocket", "Made in Italy"],
+    quantity: 12,
+  },
+  {
+    slug: "leather-biker-jacket",
+    sku: "GB-1037",
+    name: "Leather Biker Jacket",
+    category: "outerwear",
+    priceCents: 320000,
+    imageUrl: unsplash("1551028719-00167b16eac5", 800),
+    imageAlt: "Black leather jacket on a hanger",
+    badge: null,
+    description:
+      "A softly worn-in biker jacket cut from supple lambskin, with a slightly cropped body and clean hardware.",
+    details: ["Lambskin leather", "Asymmetric zip front", "Quilted lining", "Made in Portugal"],
+    quantity: 3,
+  },
+  {
+    slug: "suede-derby-shoe",
+    sku: "GB-1074",
+    name: "Suede Derby Shoe",
+    category: "shoes",
+    priceCents: 78000,
+    imageUrl: unsplash("1560343090-f0409e92791a", 800),
+    imageAlt: "Green suede derby shoe on a pink plinth",
+    badge: "New",
+    description:
+      "A classic derby silhouette in soft brushed suede, set on a stacked leather sole.",
+    details: ["Brushed suede upper", "Leather sole", "Lace-up closure", "Made in Spain"],
+    quantity: 8,
+  },
+  {
+    slug: "satin-bomber-jacket",
+    sku: "GB-1111",
+    name: "Satin Bomber Jacket",
+    category: "outerwear",
+    priceCents: 145000,
+    imageUrl: unsplash("1591047139829-d91aecb6caea", 800),
+    imageAlt: "Rust-coloured bomber jacket held on a hanger",
+    badge: null,
+    description:
+      "A lightweight bomber with a matte satin finish, ribbed trims and a relaxed fit.",
+    details: ["Recycled nylon shell", "Ribbed collar and cuffs", "Two welt pockets", "Machine washable"],
+    quantity: 0,
+  },
+  {
+    slug: "chevron-shoulder-bag",
+    sku: "GB-1148",
+    name: "Chevron Shoulder Bag",
+    category: "bags",
+    priceCents: 189000,
+    imageUrl: unsplash("1566150905458-1bf1fc113f0d", 800),
+    imageAlt: "Pink shoulder bag with yellow chevron stripe and chain strap",
+    badge: null,
+    description:
+      "A compact flap bag with a bold chevron stripe and a polished chain strap that can be worn long or doubled.",
+    details: ["Smooth calf leather", "Adjustable chain strap", "Magnetic closure", "Made in France"],
+    quantity: 5,
+  },
+  {
+    slug: "classic-leather-watch",
+    sku: "GB-1185",
+    name: "Classic Leather Watch",
+    category: "watches",
+    priceCents: 125000,
+    imageUrl: unsplash("1524592094714-0f0654e20314", 800),
+    imageAlt: "Minimal white-dial wristwatch with a taupe leather strap",
+    badge: null,
+    description:
+      "A minimal three-hand watch with a white dial, slim case and a soft leather strap.",
+    details: ["Stainless steel case, 36 mm", "Quartz movement", "Water resistant to 30 m", "Two-year warranty"],
+    quantity: 21,
+  },
+  {
+    slug: "performance-runner",
+    sku: "GB-1222",
+    name: "Lightweight Runner",
+    category: "shoes",
+    priceCents: 54000,
+    imageUrl: unsplash("1491553895911-0055eca6402d", 800),
+    imageAlt: "Black running sneaker floating on a white background",
+    badge: "Limited",
+    description:
+      "A featherweight runner with a breathable knit upper and a responsive cushioned midsole.",
+    details: ["Engineered knit upper", "Cushioned foam midsole", "Rubber outsole", "Limited release"],
+    quantity: 2,
+  },
+  {
+    slug: "heavyweight-crewneck",
+    sku: "GB-1259",
+    name: "Heavyweight Crewneck",
+    category: "knitwear",
+    priceCents: 42000,
+    imageUrl: unsplash("1620799140408-edc6dcb6d633", 800),
+    imageAlt: "White crewneck sweatshirt laid flat",
+    badge: null,
+    description:
+      "A dense, brushed-back cotton crewneck with a boxy fit and a ribbed hem that holds its shape.",
+    details: ["100% organic cotton", "450 gsm heavyweight fleece", "Ribbed neck, cuffs and hem", "Machine washable"],
+    quantity: 34,
+  },
+];
