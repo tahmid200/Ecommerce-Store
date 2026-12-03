@@ -162,3 +162,46 @@ export const cartItems = pgTable(
     check("cart_items_quantity_check", sql`${t.quantity} > 0`),
   ],
 );
+
+// One order per paid Stripe Checkout Session. The unique session id makes the
+// webhook idempotent: a replayed event cannot create a second order.
+export const orders = pgTable(
+  "orders",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    stripeSessionId: text("stripe_session_id").notNull().unique(),
+    // "paid" normally; "needs_review" when stock ran out before the webhook ran.
+    status: text().notNull().default("paid"),
+    totalCents: integer("total_cents").notNull(),
+    email: text(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("orders_user_id_idx").on(t.userId),
+    check("orders_status_check", sql`${t.status} in ('paid', 'needs_review')`),
+  ],
+);
+
+// Name and unit price are snapshots: later catalog edits don't rewrite history.
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    orderId: integer("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "restrict" }),
+    name: text().notNull(),
+    unitPriceCents: integer("unit_price_cents").notNull(),
+    quantity: integer().notNull(),
+  },
+  (t) => [
+    index("order_items_order_id_idx").on(t.orderId),
+    check("order_items_quantity_check", sql`${t.quantity} > 0`),
+  ],
+);

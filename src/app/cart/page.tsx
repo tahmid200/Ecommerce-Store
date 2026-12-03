@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CartLineControls } from "@/components/cart-line-controls";
+import { CheckoutButton } from "@/components/checkout-button";
 import { formatPrice } from "@/data/content";
 import { getCart } from "@/lib/cart";
 import { requireUser } from "@/lib/session";
@@ -68,9 +69,7 @@ async function CartContents() {
         <p className="mt-4 text-label text-ink-soft">
           Shipping and taxes are calculated at checkout.
         </p>
-        <button type="button" className="btn btn-primary btn-block mt-8" disabled>
-          Checkout coming soon
-        </button>
+        <CheckoutButton disabled={lines.some((l) => l.stock <= 0 || l.quantity > l.stock)} />
       </aside>
     </div>
   );
