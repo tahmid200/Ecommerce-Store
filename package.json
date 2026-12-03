@@ -12,7 +12,8 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "typecheck": "tsc --noEmit",
-    "db:seed": "tsx --env-file=.env.local src/db/seed.ts"
+    "db:seed": "tsx --env-file=.env.local src/db/seed.ts",
+    "db:make-admin": "tsx --env-file=.env.local src/db/make-admin.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

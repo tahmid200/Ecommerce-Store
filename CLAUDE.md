@@ -54,10 +54,17 @@ The pieces chain together as follows:
 - `src/lib/session.ts`: `getSession()` / `requireUser()`. They read cookies, so call them only inside `<Suspense>` (header `AccountLinks`/`BagLink`, `/cart` contents) or in server actions.
 - `src/lib/cart.ts` holds uncached cart reads. `src/app/actions/cart.ts` holds the server actions (`addToCart`, `updateCartQuantity`, `removeFromCart`); each re-checks the session, caps quantity at live stock, and calls `refresh()`.
 - `src/lib/redirect.ts`: `safeNext` guards the `?next=` post-login redirect against open redirects.
+### Admin access
+
+- `user.role` (`user` | `admin`, CHECK-constrained; migration `0004`). It is declared in `src/lib/auth.ts` `additionalFields` with `input: false`, so sign-up cannot set it. Don't enable `cookieCache` (role is read from the session).
+- `requireAdmin()` in `src/lib/session.ts` is the single authoritative check (redirects to sign-in if signed out, 404 for non-admins). `src/app/admin/layout.tsx` calls it inside `<Suspense>`, but layouts don't protect server actions: every admin action and admin data function must call `requireAdmin()` itself.
+- `/admin` is the inventory page: `getAdminProducts` (`src/lib/admin-catalog.ts`, uncached, includes unpublished) and the actions in `src/app/actions/admin-inventory.ts`, which each call `requireAdmin()`. `setStock` is an absolute set guarded by the expected quantity (conflict error if a sale landed meanwhile); `restockProduct` is an atomic relative add. Stock is uncached, so no `updateTag` is needed. Re-running `db:seed` still resets stock to seed values.
+- No UI grants admin. Sign up normally, then run `npm run db:make-admin -- <email>`.
+
 ### Checkout (Stripe)
 
 - Hosted Stripe Checkout. `startCheckout` (`src/app/actions/checkout.ts`) builds line items from DB `price_cents`, re-checks stock, and redirects to Stripe. `src/lib/stripe.ts` holds the client; needs `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` (success/cancel URLs use `BETTER_AUTH_URL`).
-- Orders are created only by the webhook `src/app/api/stripe/webhook/route.ts` (verified signature, raw body). It inserts `orders`/`order_items` (unique `stripe_session_id` = idempotent), decrements stock, clears the bought cart lines, all via `db.batch` (neon-http has no interactive transactions). Status is `needs_review` if stock ran short. `/checkout/success` only reads the order, scoped to the user.
+- Orders are created by `fulfillCheckoutSession` in `src/lib/fulfill.ts`, called from both the webhook `src/app/api/stripe/webhook/route.ts` (verified signature, raw body) and `/checkout/success`. It inserts `orders`/`order_items` (unique `stripe_session_id` = idempotent), decrements stock, clears the bought cart lines, all via `db.batch` (neon-http has no interactive transactions). Status is `needs_review` if stock ran short. `/checkout/success` only reads the order, scoped to the user.
 - Local testing: `stripe listen --forward-to localhost:3000/api/stripe/webhook`; run `npm run db:migrate` (migration `0003`).
 - Email verification and password reset are off until an email sender exists (`requireEmailVerification: false` in `src/lib/auth.ts`).
 

@@ -80,15 +80,22 @@ export const inventory = pgTable(
 
 // --- Better Auth tables (shape required by the drizzle adapter) ---
 
-export const user = pgTable("user", {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  image: text(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text(),
+    // 'user' | 'admin'. Never settable via sign-up (input: false in src/lib/auth.ts);
+    // promote with `npm run db:make-admin -- <email>`.
+    role: text().notNull().default("user"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("user_role_check", sql`${t.role} in ('user', 'admin')`)],
+);
 
 export const session = pgTable(
   "session",
