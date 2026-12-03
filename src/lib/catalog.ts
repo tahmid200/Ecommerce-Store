@@ -3,7 +3,7 @@
 //
 // Catalog reads are cached (`use cache`) so pages keep a prerendered shell.
 // Inventory is intentionally NOT cached so stock is always read live.
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { categories, inventory, products } from "@/db/schema";
@@ -97,6 +97,49 @@ export async function getNewArrivals(limit = 8): Promise<ProductSummary[]> {
     .where(eq(products.isPublished, true))
     .orderBy(desc(products.createdAt))
     .limit(limit);
+
+  return rows.map(toSummary);
+}
+
+export type Department = "women" | "men";
+
+// Products for a department, plus unisex ones, newest first.
+export async function getDepartmentProducts(
+  department: Department,
+): Promise<ProductSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+
+  const rows = await db
+    .select(summaryColumns)
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(
+      and(
+        eq(products.isPublished, true),
+        inArray(products.department, [department, "unisex"]),
+      ),
+    )
+    .orderBy(desc(products.createdAt));
+
+  return rows.map(toSummary);
+}
+
+// Published products in one category (by category slug), newest first.
+export async function getCategoryProducts(
+  categorySlug: string,
+): Promise<ProductSummary[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+
+  const rows = await db
+    .select(summaryColumns)
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(eq(products.isPublished, true), eq(categories.slug, categorySlug)))
+    .orderBy(desc(products.createdAt));
 
   return rows.map(toSummary);
 }

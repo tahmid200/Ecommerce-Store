@@ -29,7 +29,7 @@ export default async function Home() {
           <h1 className="type-display max-w-[14ch]">{hero.title}</h1>
           <p className="mt-4 max-w-md text-lead !text-canvas/85">{hero.body}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="#new-arrivals" className="btn btn-inverse">
+            <Link href="/new-arrivals" className="btn btn-inverse">
               Shop new arrivals
             </Link>
             <Link href="#collections" className="btn btn-inverse">
@@ -69,12 +69,12 @@ export default async function Home() {
           <SectionHeading
             eyebrow="Just in"
             title="New arrivals"
-            href="/#new-arrivals"
+            href="/new-arrivals"
             linkLabel="View all"
           />
         </div>
         <div className="container-page mt-8 md:mt-12">
-          <div className="product-grid hairline">
+          <div className="product-grid">
             {newArrivals.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}

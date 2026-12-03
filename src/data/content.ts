@@ -39,11 +39,11 @@ export const services = [
 ];
 
 export const navLinks = [
-  { href: "#new-arrivals", label: "New" },
-  { href: "#collections", label: "Women" },
-  { href: "#collections", label: "Men" },
-  { href: "#collections", label: "Bags" },
-  { href: "#collections", label: "Shoes" },
+  { href: "/new-arrivals", label: "New" },
+  { href: "/women", label: "Women" },
+  { href: "/men", label: "Men" },
+  { href: "/bags", label: "Bags" },
+  { href: "/shoes", label: "Shoes" },
 ];
 
 export const formatPrice = (value: number) =>

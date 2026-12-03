@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Storefront (name: Gabdhury) with a homepage and a product detail page (`/products/[slug]`). Products, categories and stock are read from Postgres via Drizzle. There are no carts, orders, payments, reviews, wishlists, variants, admin UI or auth flows yet, and links such as `/categories/[slug]` don't have routes.
+Storefront (name: Gabdhury) with a homepage, a product detail page (`/products/[slug]`) and listing pages `/new-arrivals`, `/women`, `/men`, `/bags` and `/shoes` (all built on `src/components/product-listing.tsx`). Products, categories and stock are read from Postgres via Drizzle. Email/password auth (`/sign-in`, `/sign-up`) and a per-user cart (`/cart`, add-to-bag on the product page) exist; carts require sign-in (no guest cart). There are no orders, payments, reviews, wishlists, variants or admin UI yet, and links such as `/categories/[slug]` don't have routes.
 
 ## Commands
 
@@ -42,12 +42,18 @@ The pieces chain together as follows:
 
 ### Catalog data
 
-- Schema (`src/db/schema.ts`): `categories` 1-N `products` 1-1 `inventory`. Money is `price_cents` (integer, USD). Stock lives only in `inventory` (`quantity`, `low_stock_threshold`); stock state (in/low/sold-out) is derived in code, never stored.
+- Schema (`src/db/schema.ts`): `categories` 1-N `products` 1-1 `inventory`. Money is `price_cents` (integer, USD). `products.department` is `women` | `men` | `unisex` (CHECK-constrained); `/women` and `/men` show their own plus unisex products via `getDepartmentProducts`. Stock lives only in `inventory` (`quantity`, `low_stock_threshold`); stock state (in/low/sold-out) is derived in code, never stored.
 - `src/lib/catalog.ts` is the only place storefront code queries the catalog. Pages and components never import `db` directly. It returns plain view types (`ProductSummary`, `ProductDetail`, `CategoryTile`) with `price` in dollars.
 - Caching (`cacheComponents` is on): catalog reads use `"use cache"` + `cacheLife("hours")` + `cacheTag("catalog")`. `getInventory` is deliberately uncached and must be called inside `<Suspense>` (see `PurchaseBlock` in `products/[slug]/page.tsx`). After any catalog mutation call `updateTag("catalog")`.
 - Homepage "Featured collections" tiles are categories with `is_featured = true` plus an image.
 - `src/data/content.ts` holds only static, non-DB content (hero, stories, services, nav links, `formatPrice`). Sample catalog rows live in `src/db/seed-data.ts`.
 
-Better Auth still needs its tables (user, session, account, verification) added to `src/db/schema.ts`, then a migration, before any auth endpoint works. The Better Auth CLI (`npx @better-auth/cli generate`) can produce the Drizzle schema.
+### Auth and cart
+
+- Better Auth tables and `cart_items` live in `src/db/schema.ts` (migration `0002`); run `npm run db:migrate` before using auth.
+- `src/lib/session.ts`: `getSession()` / `requireUser()`. They read cookies, so call them only inside `<Suspense>` (header `AccountLinks`/`BagLink`, `/cart` contents) or in server actions.
+- `src/lib/cart.ts` holds uncached cart reads. `src/app/actions/cart.ts` holds the server actions (`addToCart`, `updateCartQuantity`, `removeFromCart`); each re-checks the session, caps quantity at live stock, and calls `refresh()`.
+- `src/lib/redirect.ts`: `safeNext` guards the `?next=` post-login redirect against open redirects.
+- Email verification and password reset are off until an email sender exists (`requireEmailVerification: false` in `src/lib/auth.ts`).
 
 Tailwind has no `postcss.config`. `next.config.ts` runs `@tailwindcss/turbopack` as a Turbopack rule for `*.css`, so styling depends on Turbopack. `globals.css` holds the theme variables.

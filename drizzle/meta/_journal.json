@@ -8,6 +8,20 @@
       "when": 1796167582169,
       "tag": "0000_sour_wendell_rand",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796243945366,
+      "tag": "0001_colorful_grandmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796263301557,
+      "tag": "0002_careless_lockheed",
+      "breakpoints": true
     }
   ]
 }

@@ -53,6 +53,7 @@ async function main() {
         imageUrl: sql`excluded.image_url`,
         imageAlt: sql`excluded.image_alt`,
         badge: sql`excluded.badge`,
+        department: sql`excluded.department`,
         updatedAt: sql`now()`,
       },
     });

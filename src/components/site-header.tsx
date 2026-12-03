@@ -1,6 +1,41 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { navLinks } from "@/data/content";
+import { getCartCount } from "@/lib/cart";
+import { getSession } from "@/lib/session";
 import { MobileNav } from "./mobile-nav";
+import { SignOutButton } from "./sign-out-button";
+
+// Both read the session cookie, so they stream in behind <Suspense> and the
+// rest of the header stays in the static shell.
+async function AccountLinks() {
+  const session = await getSession();
+  if (!session) {
+    return (
+      <Link href="/sign-in" className="link-quiet">
+        Sign in
+      </Link>
+    );
+  }
+  return (
+    <>
+      <span className="type-eyebrow hidden max-w-[10rem] truncate md:inline">
+        {session.user.name}
+      </span>
+      <SignOutButton />
+    </>
+  );
+}
+
+async function BagLink() {
+  const session = await getSession();
+  const count = session ? await getCartCount(session.user.id) : 0;
+  return (
+    <Link href="/cart" className="link-quiet">
+      Bag ({count})
+    </Link>
+  );
+}
 
 export function SiteHeader() {
   return (
@@ -27,12 +62,24 @@ export function SiteHeader() {
           <Link href="#" className="link-quiet hidden sm:inline">
             Search
           </Link>
-          <Link href="#" className="link-quiet hidden sm:inline">
-            Account
-          </Link>
-          <Link href="#" className="link-quiet">
-            Bag (0)
-          </Link>
+          <Suspense
+            fallback={
+              <span className="link-quiet hidden sm:inline" aria-hidden="true">
+                Account
+              </span>
+            }
+          >
+            <AccountLinks />
+          </Suspense>
+          <Suspense
+            fallback={
+              <span className="link-quiet" aria-hidden="true">
+                Bag
+              </span>
+            }
+          >
+            <BagLink />
+          </Suspense>
         </div>
       </div>
     </header>

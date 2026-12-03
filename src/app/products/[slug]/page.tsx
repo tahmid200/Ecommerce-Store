@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
 import { formatPrice } from "@/data/content";
@@ -62,9 +63,7 @@ async function PurchaseBlock({ productId }: { productId: number }) {
       </p>
 
       <div className="mt-8 flex flex-col gap-3">
-        <button type="button" className="btn btn-primary btn-block" disabled={soldOut}>
-          {soldOut ? "Sold out" : "Add to bag"}
-        </button>
+        <AddToCartButton productId={productId} soldOut={soldOut} />
         <button type="button" className="btn btn-block">
           {soldOut ? "Notify me when available" : "Add to wishlist"}
         </button>
@@ -184,7 +183,7 @@ export default async function ProductPage({ params }: Props) {
           <SectionHeading eyebrow="Complete the look" title="You may also like" />
         </div>
         <div className="container-page mt-8 md:mt-12">
-          <div className="product-grid hairline">
+          <div className="product-grid">
             {related.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}
